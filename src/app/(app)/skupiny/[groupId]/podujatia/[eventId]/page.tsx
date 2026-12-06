@@ -6,11 +6,19 @@ import { StatusChip } from "@/components/status-chip";
 import { formatDate, formatRange, formatShortDate, formatTime } from "@/lib/format";
 import { getGroupContext } from "@/lib/group";
 import { PARTICIPANT_STATUS_LABEL } from "@/lib/roles";
+import { CONTRACT_LABEL, yesNo } from "@/lib/labels";
+import { formatCents } from "@/lib/format";
+import { COOPERATION_LABEL } from "@/lib/settlement";
+import { saveFinance } from "@/lib/actions/settlement";
+import { FinanceForm } from "@/components/event/finance-form";
+import { ExpenseForm, ExpenseList } from "@/components/event/expenses";
+import { toExpenseRows } from "@/lib/expense-rows";
+import { getMembers } from "@/lib/group";
 import { CancelEventButton } from "./cancel";
 
 export default async function EventDetail({ params }: { params: Promise<{ groupId: string; eventId: string }> }) {
   const { groupId, eventId } = await params;
-  const { supabase, user, isManager } = await getGroupContext(groupId);
+  const { supabase, user, isManager, level } = await getGroupContext(groupId);
   const { data: e } = await supabase
     .from("events")
     .select("*, event_participants(user_id, status, confirmed_by, responded_at, profiles!event_participants_user_id_fkey(full_name, email))")
@@ -29,6 +37,23 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
   };
   const me = parts.find((p) => p.user_id === user.id);
   const confirmed = parts.filter((p) => p.status === "potvrdil").length;
+
+  const members = await getMembers(groupId);
+  const nameOfMember = new Map(members.map((m) => [m.user_id, m.profiles?.full_name || m.profiles?.email || "Člen"]));
+  const person = (uid: string | null, free: string | null) => (uid ? (nameOfMember.get(uid) ?? "člen") : free) || "—";
+
+  const [{ data: finance }, { data: myFee }, { data: settlement }, { data: myExpenses }, { data: fees }] = await Promise.all([
+    level >= 2 ? supabase.from("event_finance").select("*").eq("event_id", e.id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.rpc("my_event_fee", { p_event: e.id }),
+    level >= 2 ? supabase.from("event_settlements").select("closed_at, revenue_cents").eq("event_id", e.id).maybeSingle() : Promise.resolve({ data: null }),
+    level < 2
+      ? supabase.from("expenses").select("id, item, category, amount_cents, paid_by, receipt_path, reimbursed_at, created_by").eq("event_id", e.id).order("created_at")
+      : Promise.resolve({ data: null }),
+    isManager ? supabase.rpc("member_fees", { p_group: groupId }) : Promise.resolve({ data: null }),
+  ]);
+  const feeOf = (uid: string | null, key: "default_fee_musician_cents" | "default_fee_guest_cents" | "default_fee_production_cents") =>
+    (uid && fees?.find((f) => f.user_id === uid)?.[key]) || 0;
+  const ownExpenseRows = myExpenses ? await toExpenseRows(supabase, myExpenses, nameOfMember, user.id, false) : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -91,12 +116,78 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
         })}
       </section>
 
+      <section className="card flex flex-col gap-3" aria-label="Detaily podujatia">
+        <h3 className="h2">Detaily</h3>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt className="text-muted">Miesto</dt><dd>{e.venue || "—"}</dd>
+          <dt className="text-muted">Partner</dt><dd>{e.partner || "—"}</dd>
+          <dt className="text-muted">Kontakt</dt><dd className="break-words">{e.contact || "—"}</dd>
+          <dt className="text-muted">Zmluva</dt><dd>{CONTRACT_LABEL[e.contract_status]}</dd>
+          <dt className="text-muted">Technika</dt><dd>{yesNo(e.tech_requirements_met, "Splnené", "Nesplnené")}</dd>
+          <dt className="text-muted">Nazvučenie</dt><dd>{yesNo(e.external_sound, "Externé", "Vlastné")}</dd>
+          <dt className="text-muted">Hudobník</dt><dd>{person(e.musician_user_id, e.musician_name)}</dd>
+          <dt className="text-muted">Hosť</dt><dd>{person(e.guest_user_id, e.guest_name)}</dd>
+          <dt className="text-muted">Produkcia</dt><dd>{person(e.production_user_id, null)}</dd>
+        </dl>
+      </section>
+
+      {(myFee ?? []).map((f) => (
+        <p key={f.role} className="card flex items-center justify-between">
+          <span>Tvoj honorár ({f.role})</span>
+          <strong data-testid="my-fee">{f.fee_cents ? formatCents(f.fee_cents) : "zatiaľ nezadaný"}</strong>
+        </p>
+      ))}
+
+      {isManager && e.status !== "zrusene" && !settlement?.closed_at && (
+        <FinanceForm
+          action={saveFinance.bind(null, groupId, e.id)}
+          defaults={{
+            cooperation: finance?.cooperation ?? null,
+            rent_or_fixed_cents: finance?.rent_or_fixed_cents ?? 0,
+            ticket_seller: finance?.ticket_seller ?? "my",
+            ticketing_shared: finance?.ticketing_shared ?? false,
+            musician_fee_cents: finance?.musician_fee_cents ?? feeOf(e.musician_user_id, "default_fee_musician_cents"),
+            guest_fee_cents: finance?.guest_fee_cents ?? feeOf(e.guest_user_id, "default_fee_guest_cents"),
+            production_fee_cents: finance?.production_fee_cents ?? feeOf(e.production_user_id, "default_fee_production_cents"),
+            ads_cents: finance?.ads_cents ?? 0,
+          }}
+          people={{
+            musician: e.musician_user_id || e.musician_name ? person(e.musician_user_id, e.musician_name) : undefined,
+            guest: e.guest_user_id || e.guest_name ? person(e.guest_user_id, e.guest_name) : undefined,
+            production: e.production_user_id ? person(e.production_user_id, null) : undefined,
+          }}
+        />
+      )}
+      {!isManager && level >= 2 && finance && (
+        <section className="card flex flex-col gap-2 text-sm" aria-label="Spolupráca">
+          <h3 className="h2">Spolupráca a honoráre</h3>
+          <p>{finance.cooperation ? COOPERATION_LABEL[finance.cooperation] : "—"} · predaj: {finance.ticket_seller === "my" ? "my" : "spoluorganizátor"}</p>
+          <p className="text-muted">
+            Hudobník {formatCents(finance.musician_fee_cents)} · hosť {formatCents(finance.guest_fee_cents)} · produkcia {formatCents(finance.production_fee_cents)} · reklama {formatCents(finance.ads_cents)}
+          </p>
+        </section>
+      )}
+
+      {level >= 2 && e.status !== "zrusene" && (
+        <Link href={`/skupiny/${groupId}/podujatia/${e.id}/vyuctovanie`} className="btn-accent">
+          {settlement?.closed_at ? "Vyúčtovanie (uzavreté)" : "Vyúčtovanie, cestovné a výdavky"}
+        </Link>
+      )}
+
+      {level < 2 && e.status !== "zrusene" && (
+        <section className="card flex flex-col gap-3" aria-label="Moje výdavky">
+          <h3 className="h2">Moje výdavky k podujatiu</h3>
+          <ExpenseList groupId={groupId} rows={ownExpenseRows} isManager={false} locked={false} />
+          <ExpenseForm groupId={groupId} eventId={e.id} />
+        </section>
+      )}
+
       {isManager && e.status !== "zrusene" && (
         <div className="grid grid-cols-2 gap-2.5">
           <Link href={`/skupiny/${groupId}/podujatia/${e.id}/upravit`} className="btn-outline">
             Upraviť
           </Link>
-          <CancelEventButton groupId={groupId} eventId={e.id} />
+          {e.status !== "vyuctovane" && <CancelEventButton groupId={groupId} eventId={e.id} />}
         </div>
       )}
     </div>

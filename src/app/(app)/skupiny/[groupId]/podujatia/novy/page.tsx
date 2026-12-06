@@ -7,9 +7,9 @@ import { EventForm } from "../event-form";
 
 export const metadata = { title: "Navrhnúť podujatie" };
 
-export default async function NewEventPage({ params, searchParams }: { params: Promise<{ groupId: string }>; searchParams: Promise<{ d?: string }> }) {
+export default async function NewEventPage({ params, searchParams }: { params: Promise<{ groupId: string }>; searchParams: Promise<{ d?: string; t?: string }> }) {
   const { groupId } = await params;
-  const { d } = await searchParams;
+  const { d, t } = await searchParams;
   const { isManager } = await getGroupContext(groupId);
   if (!isManager) notFound();
   const members = await getMembers(groupId);
@@ -23,7 +23,7 @@ export default async function NewEventPage({ params, searchParams }: { params: P
       </p>
       <EventForm
         action={proposeEvent.bind(null, groupId)}
-        defaults={{ title: "", type: "vystupenie", date, start: "19:30", end: "", city: "", note: "" }}
+        defaults={{ title: "", type: "vystupenie", date, start: t && /^\d{2}:\d{2}$/.test(t) ? t : "19:30", end: "", city: "", note: "" }}
         members={members.map((m) => ({
           id: m.user_id,
           name: m.profiles?.full_name || m.profiles?.email || "Člen",

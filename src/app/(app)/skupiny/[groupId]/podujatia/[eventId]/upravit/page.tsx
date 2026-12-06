@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { updateEvent } from "@/lib/actions/events";
-import { getGroupContext } from "@/lib/group";
+import { getGroupContext, getMembers } from "@/lib/group";
+import { saveEventDetails } from "@/lib/actions/settlement";
+import { EventDetailsForm } from "@/components/event/details-form";
 import { isoToLocalInput } from "@/lib/time";
 import { EventForm } from "../../event-form";
 
@@ -13,6 +15,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ grou
   const { data: e } = await supabase.from("events").select("*").eq("id", eventId).eq("group_id", groupId).maybeSingle();
   if (!e) notFound();
   const s = isoToLocalInput(e.starts_at);
+  const members = (await getMembers(groupId)).map((m) => ({ userId: m.user_id, name: m.profiles?.full_name || m.profiles?.email || "Člen" }));
   return (
     <div className="flex flex-col gap-4">
       <h2 className="h2 px-1">Upraviť podujatie</h2>
@@ -29,6 +32,23 @@ export default async function EditEventPage({ params }: { params: Promise<{ grou
           note: e.note ?? "",
         }}
         submitLabel="Uložiť zmeny"
+      />
+      <EventDetailsForm
+        action={saveEventDetails.bind(null, groupId, eventId)}
+        members={members}
+        defaults={{
+          venue: e.venue ?? "",
+          partner: e.partner ?? "",
+          contact: e.contact ?? "",
+          contract_status: e.contract_status,
+          tech: e.tech_requirements_met,
+          sound: e.external_sound,
+          musician_user_id: e.musician_user_id,
+          musician_name: e.musician_name ?? "",
+          guest_user_id: e.guest_user_id,
+          guest_name: e.guest_name ?? "",
+          production_user_id: e.production_user_id,
+        }}
       />
     </div>
   );

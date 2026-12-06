@@ -48,3 +48,23 @@ export async function saveProfile(userId: string, _: FormState, form: FormData):
   revalidatePath("/", "layout");
   return { ok: "Profil uložený." };
 }
+
+const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+/** Nový tajný odkaz na odber kalendára; starý prestane fungovať. Odkaz sa ukáže len raz. */
+export async function rotateCalendarFeed(): Promise<FormState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("rotate_calendar_feed");
+  if (error || !data) return { error: dbError(error) };
+  revalidatePath("/profil");
+  const url = `${siteUrl()}/api/kalendar/${data}.ics`;
+  return { ok: "Odkaz vytvorený. Skopíruj si ho teraz – znova sa nezobrazí.", data: { url, webcal: url.replace(/^https?:/, "webcal:") } };
+}
+
+export async function deleteCalendarFeed(): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_calendar_feed");
+  if (error) return { error: dbError(error) };
+  revalidatePath("/profil");
+  return { ok: "Odber kalendára je zrušený." };
+}

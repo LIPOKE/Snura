@@ -3,8 +3,13 @@
 Spoločný kalendár, booking termínov, vyúčtovanie a zmluvy pre uzavreté tímy (stand-up, divadlo, podcasty).
 Zadanie: [`docs/SPEC.md`](docs/SPEC.md) · pravidlá pre vývoj: [`CLAUDE.md`](CLAUDE.md)
 
-**Stav: fáza 1 (Základ)** – registrácia, pozvánky, skupiny, úlohy, profil, spoločný kalendár,
-osobné aktivity, návrh podujatia a schválenie (aj za člena), RLS podľa SPEC časť 5.
+**Stav: fáza 1 (Základ) + fáza 3 (Podujatie a vyúčtovanie)**
+- Fáza 1: registrácia, pozvánky, skupiny, úlohy, profil, spoločný kalendár, osobné aktivity,
+  návrh podujatia a schválenie (aj za člena), RLS podľa SPEC časť 5.
+- Fáza 3: detaily a financie podujatia, vyúčtovanie so živým prepočtom (`src/lib/settlement.ts`,
+  príklady SPEC 6.5), uzavretie/znovuotvorenie, cestovné, výdavky s bločkami (súkromné úložisko),
+  zápis zvyšku do budgetu, hľadanie termínu pre manažéra, odber kalendára cez iCal odkaz.
+- Fáza 2 (Google Kalendár) je zatiaľ odložená.
 
 ## Lokálny vývoj
 
@@ -44,6 +49,13 @@ Migrácie: `supabase/migrations/`. Po zmene schémy: `npm run db:reset && npm ru
 | `activities` | osobné aktivity – vidí len vlastník; manažér len čas cez `group_busy()` |
 | `events`, `event_participants` | podujatia a schvaľovanie; trigger prepína `navrh ↔ potvrdene` |
 | `audit_log` | kto čítal/menil osobné údaje (bez hodnôt) |
+| `event_finance` | spolupráca, predaj vstupeniek, honoráre, reklama – číta úroveň ≥ herec, píše manažér |
+| `event_settlements` | príjmy, ticketing, uzavretie (`close_settlement()` / `reopen_settlement()`) |
+| `event_payouts` | výplaty po uzavretí – len cez RPC; člen vidí svoju |
+| `travel_claims` | cestovné (km, spotreba, cena paliva) – herci a manažér |
+| `expenses` + úložisko `receipts` | výdavky s bločkami; člen vidí svoje, preplatenie značí manažér |
+| `budget_ledger` | budget skupiny; zvyšok/strata sa zapisuje pri uzavretí vyúčtovania |
+| `calendar_feeds` | hash tajného tokenu pre iCal odber (`/api/kalendar/<token>.ics`) |
 
 ## Nasadenie (Supabase + Vercel)
 

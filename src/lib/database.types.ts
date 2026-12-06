@@ -71,6 +71,78 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"budget_ledger": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"created_by": string | null,"description": string | null,"entry_date": string,"event_id": string | null,"group_id": string,"id": string,"type": Database["public"]['Enums']["ledger_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"entry_date"?: string,"event_id"?: string | null,"group_id": string,"id"?: string,"type": Database["public"]['Enums']["ledger_type"]
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"entry_date"?: string,"event_id"?: string | null,"group_id"?: string,"id"?: string,"type"?: Database["public"]['Enums']["ledger_type"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budget_ledger_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budget_ledger_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budget_ledger_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_feeds": {
+                  Row: {
+                    "created_at": string,"token_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"token_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"token_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_feeds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_finance": {
+                  Row: {
+                    "ads_cents": number,"cooperation": Database["public"]['Enums']["cooperation_type"] | null,"event_id": string,"guest_fee_cents": number,"musician_fee_cents": number,"production_fee_cents": number,"rent_or_fixed_cents": number,"ticket_seller": Database["public"]['Enums']["ticket_seller"],"ticketing_shared": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ads_cents"?: number,"cooperation"?: Database["public"]['Enums']["cooperation_type"] | null,"event_id": string,"guest_fee_cents"?: number,"musician_fee_cents"?: number,"production_fee_cents"?: number,"rent_or_fixed_cents"?: number,"ticket_seller"?: Database["public"]['Enums']["ticket_seller"],"ticketing_shared"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "ads_cents"?: number,"cooperation"?: Database["public"]['Enums']["cooperation_type"] | null,"event_id"?: string,"guest_fee_cents"?: number,"musician_fee_cents"?: number,"production_fee_cents"?: number,"rent_or_fixed_cents"?: number,"ticket_seller"?: Database["public"]['Enums']["ticket_seller"],"ticketing_shared"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_finance_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_participants": {
                   Row: {
                     "confirmed_by": string | null,"event_id": string,"responded_at": string | null,"status": Database["public"]['Enums']["participant_status"],"user_id": string
@@ -103,16 +175,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"events": {
+                },"event_payouts": {
                   Row: {
-                    "city": string | null,"created_at": string,"created_by": string | null,"ends_at": string | null,"group_id": string,"id": string,"note": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"type": string,"updated_at": string
+                    "event_id": string,"payout_cents": number,"share_cents": number,"travel_cents": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"type"?: string,"updated_at"?: string
+                    "event_id": string,"payout_cents": number,"share_cents": number,"travel_cents": number,"user_id": string
                   }
                   Update: {
-                    "city"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"type"?: string,"updated_at"?: string
+                    "event_id"?: string,"payout_cents"?: number,"share_cents"?: number,"travel_cents"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_payouts_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_payouts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_settlements": {
+                  Row: {
+                    "closed_at": string | null,"closed_by": string | null,"event_id": string,"result": Json | null,"revenue_cents": number,"ticketing_cents": number,"tickets_sold": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"event_id": string,"result"?: Json | null,"revenue_cents"?: number,"ticketing_cents"?: number,"tickets_sold"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"event_id"?: string,"result"?: Json | null,"revenue_cents"?: number,"ticketing_cents"?: number,"tickets_sold"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_settlements_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_settlements_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "city": string | null,"contact": string | null,"contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"created_by": string | null,"ends_at": string | null,"external_sound": boolean | null,"group_id": string,"guest_name": string | null,"guest_user_id": string | null,"id": string,"musician_name": string | null,"musician_user_id": string | null,"note": string | null,"partner": string | null,"production_user_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"tech_requirements_met": boolean | null,"title": string,"type": string,"updated_at": string,"venue": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city"?: string | null,"contact"?: string | null,"contract_status"?: Database["public"]['Enums']["contract_status"],"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"external_sound"?: boolean | null,"group_id": string,"guest_name"?: string | null,"guest_user_id"?: string | null,"id"?: string,"musician_name"?: string | null,"musician_user_id"?: string | null,"note"?: string | null,"partner"?: string | null,"production_user_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"tech_requirements_met"?: boolean | null,"title": string,"type"?: string,"updated_at"?: string,"venue"?: string | null
+                  }
+                  Update: {
+                    "city"?: string | null,"contact"?: string | null,"contract_status"?: Database["public"]['Enums']["contract_status"],"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"external_sound"?: boolean | null,"group_id"?: string,"guest_name"?: string | null,"guest_user_id"?: string | null,"id"?: string,"musician_name"?: string | null,"musician_user_id"?: string | null,"note"?: string | null,"partner"?: string | null,"production_user_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"tech_requirements_met"?: boolean | null,"title"?: string,"type"?: string,"updated_at"?: string,"venue"?: string | null
                   }
                   Relationships: [
                     {
@@ -126,6 +250,68 @@ isOneToOne: false
       columns: ["group_id"]
 isOneToOne: false
       referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_guest_user_id_fkey"
+      columns: ["guest_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_musician_user_id_fkey"
+      columns: ["musician_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_production_user_id_fkey"
+      columns: ["production_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount_cents": number,"category": Database["public"]['Enums']["expense_category"],"created_at": string,"created_by": string,"event_id": string | null,"group_id": string,"id": string,"item": string,"paid_by": string | null,"receipt_path": string | null,"reimbursed_at": string | null,"reimbursed_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id": string,"id"?: string,"item": string,"paid_by"?: string | null,"receipt_path"?: string | null,"reimbursed_at"?: string | null,"reimbursed_by"?: string | null
+                  }
+                  Update: {
+                    "amount_cents"?: number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id"?: string,"id"?: string,"item"?: string,"paid_by"?: string | null,"receipt_path"?: string | null,"reimbursed_at"?: string | null,"reimbursed_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_paid_by_fkey"
+      columns: ["paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_reimbursed_by_fkey"
+      columns: ["reimbursed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -241,6 +427,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"travel_claims": {
+                  Row: {
+                    "consumption_l100": number,"event_id": string,"fuel_price_cents": number,"id": string,"km": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consumption_l100": number,"event_id": string,"fuel_price_cents": number,"id"?: string,"km": number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "consumption_l100"?: number,"event_id"?: string,"fuel_price_cents"?: number,"id"?: string,"km"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "travel_claims_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "travel_claims_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -259,11 +471,20 @@ isOneToOne: true
 "access_level":
 { Args: { "p_group": string }; Returns: number
                            },
+"close_settlement":
+{ Args: { "p_event": string,"p_payouts": Json,"p_remainder_cents": number,"p_result": Json }; Returns: undefined
+                           },
 "create_group":
 { Args: { "p_name": string }; Returns: string
                            },
 "create_invitation":
 { Args: { "p_email": string,"p_full_name"?: string,"p_group": string,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: string
+                           },
+"delete_calendar_feed":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"event_access_level":
+{ Args: { "p_event": string }; Returns: number
                            },
 "event_group":
 { Args: { "p_event": string }; Returns: string
@@ -301,6 +522,9 @@ isOneToOne: true
 "is_app_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_event_manager":
+{ Args: { "p_event": string }; Returns: boolean
+                           },
 "is_manager":
 { Args: { "p_group": string }; Returns: boolean
                            },
@@ -310,9 +534,17 @@ isOneToOne: true
 "is_member":
 { Args: { "p_group": string }; Returns: boolean
                            },
+"is_settlement_closed":
+{ Args: { "p_event": string }; Returns: boolean
+                           },
 "member_fees":
 { Args: { "p_group": string }; Returns: {
               "default_fee_guest_cents": number,"default_fee_musician_cents": number,"default_fee_production_cents": number,"user_id": string
+            }[]
+                           },
+"my_event_fee":
+{ Args: { "p_event": string }; Returns: {
+              "fee_cents": number,"role": string
             }[]
                            },
 "my_pending_invitations":
@@ -329,12 +561,18 @@ isOneToOne: true
 "recompute_event_status":
 { Args: { "p_event": string }; Returns: undefined
                            },
+"reopen_settlement":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"rotate_calendar_feed":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "shares_group_with":
 { Args: { "p_user": string }; Returns: boolean
                            }
           }
           Enums: {
-            "event_status": "navrh"|"potvrdene"|"zazmluvnene"|"odohrane"|"vyuctovane"|"zrusene","invitation_status": "caka"|"prijata"|"zrusena"|"expirovana","member_role": "herec"|"manazer"|"produkcia"|"hudobnik"|"host","participant_status": "caka"|"potvrdil"|"odmietol","settlement_type": "zmluva"|"faktura"
+            "contract_status": "nepodpisana"|"odoslana"|"podpisana","cooperation_type": "najom"|"80_20"|"70_30"|"fixna","event_status": "navrh"|"potvrdene"|"zazmluvnene"|"odohrane"|"vyuctovane"|"zrusene","expense_category": "ubytovanie"|"stravne"|"doprava"|"technika"|"propagacia"|"kancelaria"|"ine","invitation_status": "caka"|"prijata"|"zrusena"|"expirovana","ledger_type": "zvysok"|"zrusene"|"prenos"|"vydavok","member_role": "herec"|"manazer"|"produkcia"|"hudobnik"|"host","participant_status": "caka"|"potvrdil"|"odmietol","settlement_type": "zmluva"|"faktura","ticket_seller": "my"|"oni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -454,7 +692,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "event_status": ["navrh", "potvrdene", "zazmluvnene", "odohrane", "vyuctovane", "zrusene"],"invitation_status": ["caka", "prijata", "zrusena", "expirovana"],"member_role": ["herec", "manazer", "produkcia", "hudobnik", "host"],"participant_status": ["caka", "potvrdil", "odmietol"],"settlement_type": ["zmluva", "faktura"]
+            "contract_status": ["nepodpisana", "odoslana", "podpisana"],"cooperation_type": ["najom", "80_20", "70_30", "fixna"],"event_status": ["navrh", "potvrdene", "zazmluvnene", "odohrane", "vyuctovane", "zrusene"],"expense_category": ["ubytovanie", "stravne", "doprava", "technika", "propagacia", "kancelaria", "ine"],"invitation_status": ["caka", "prijata", "zrusena", "expirovana"],"ledger_type": ["zvysok", "zrusene", "prenos", "vydavok"],"member_role": ["herec", "manazer", "produkcia", "hudobnik", "host"],"participant_status": ["caka", "potvrdil", "odmietol"],"settlement_type": ["zmluva", "faktura"],"ticket_seller": ["my", "oni"]
           }
         }
 } as const

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function GroupTabs({ groupId }: { groupId: string }) {
+export function GroupTabs({ groupId, isManager }: { groupId: string; isManager: boolean }) {
   const path = usePathname();
   const base = `/skupiny/${groupId}`;
   const tabs = [
     { href: base, label: "Kalendár", active: path === base },
     { href: `${base}/podujatia`, label: "Podujatia", active: path.startsWith(`${base}/podujatia`) },
+    ...(isManager ? [{ href: `${base}/hladanie`, label: "Termín", active: path.startsWith(`${base}/hladanie`) }] : []),
     { href: `${base}/clenovia`, label: "Členovia", active: path.startsWith(`${base}/clenovia`) },
   ];
   return (

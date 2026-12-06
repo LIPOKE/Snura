@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ProfileForm } from "@/components/profile-form";
+import { CalendarFeed } from "@/components/calendar-feed";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
   const { supabase, user } = await requireUser();
-  const [{ data: profile }, { data: priv }] = await Promise.all([
+  const [{ data: profile }, { data: priv }, { data: feed }] = await Promise.all([
     supabase.from("profiles").select("full_name, phone").eq("id", user.id).single(),
     supabase.from("profiles_private").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase.from("calendar_feeds").select("created_at").eq("user_id", user.id).maybeSingle(),
   ]);
   return (
     <div className="flex flex-col gap-5">
@@ -17,6 +19,7 @@ export default async function ProfilePage() {
         <p className="mt-1 text-sm text-muted">{user.email}</p>
       </div>
       <ProfileForm userId={user.id} profile={profile ?? { full_name: "", phone: null }} priv={priv} />
+      <CalendarFeed active={!!feed} />
       <div className="flex flex-col gap-2.5 border-t border-line pt-5">
         <Link href="/nove-heslo" className="btn-outline">Zmeniť heslo</Link>
         <form action="/auth/odhlasit" method="post">
