@@ -170,6 +170,12 @@ describe("vyúčtovanie a uzavretie", () => {
     expect((await manazer.db.from("expenses").update({ amount_cents: 1 }).eq("item", "Ubytovanie").eq("group_id", groupId)).error?.message).toMatch(/uzavreté/);
   });
 
+  it("vyúčtované podujatie sa nedá zrušiť", async () => {
+    const { error } = await manazer.db.from("events").update({ status: "zrusene" }).eq("id", eventId);
+    expect(error?.message).toMatch(/nedá zrušiť/);
+    expect((await admin.from("events").select("status").eq("id", eventId).single()).data?.status).toBe("vyuctovane");
+  });
+
   it("po uzavretí sa dá výdavok preplatiť", async () => {
     const { data, error } = await manazer.db.from("expenses").update({ reimbursed_at: new Date().toISOString() }).eq("item", "Ubytovanie").eq("group_id", groupId).select("reimbursed_by");
     expect(error).toBeNull();
