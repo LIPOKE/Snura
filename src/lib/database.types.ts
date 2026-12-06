@@ -123,6 +123,76 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"contract_templates": {
+                  Row: {
+                    "created_at": string,"file_name": string,"group_id": string,"id": string,"storage_path": string | null,"uploaded_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name": string,"group_id": string,"id"?: string,"storage_path"?: string | null,"uploaded_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string,"group_id"?: string,"id"?: string,"storage_path"?: string | null,"uploaded_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contract_templates_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contract_templates_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"documents": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"event_id": string | null,"file_name": string,"group_id": string,"id": string,"items": NonNullable<Json>,"period": string | null,"role": string,"status": Database["public"]['Enums']["document_status"],"storage_path": string | null,"template_id": string | null,"total_cents": number,"type": Database["public"]['Enums']["document_type"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"event_id"?: string | null,"file_name": string,"group_id": string,"id"?: string,"items"?: NonNullable<Json>,"period"?: string | null,"role": string,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string | null,"template_id"?: string | null,"total_cents": number,"type": Database["public"]['Enums']["document_type"],"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"event_id"?: string | null,"file_name"?: string,"group_id"?: string,"id"?: string,"items"?: NonNullable<Json>,"period"?: string | null,"role"?: string,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string | null,"template_id"?: string | null,"total_cents"?: number,"type"?: Database["public"]['Enums']["document_type"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "contract_templates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_finance": {
                   Row: {
                     "ads_cents": number,"cooperation": Database["public"]['Enums']["cooperation_type"] | null,"event_id": string,"guest_fee_cents": number,"musician_fee_cents": number,"production_fee_cents": number,"rent_or_fixed_cents": number,"ticket_seller": Database["public"]['Enums']["ticket_seller"],"ticketing_shared": boolean,"updated_at": string
@@ -343,14 +413,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"name": string
+                    "billing_address": string | null,"billing_dic": string | null,"billing_ico": string | null,"billing_name": string | null,"billing_signatory": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                    "billing_address"?: string | null,"billing_dic"?: string | null,"billing_ico"?: string | null,"billing_name"?: string | null,"billing_signatory"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                    "billing_address"?: string | null,"billing_dic"?: string | null,"billing_ico"?: string | null,"billing_name"?: string | null,"billing_signatory"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     {
@@ -388,6 +458,64 @@ isOneToOne: false
     },{
       foreignKeyName: "invitations_invited_by_fkey"
       columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"monthly_settlements": {
+                  Row: {
+                    "closed_at": string,"closed_by": string | null,"group_id": string,"month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string,"closed_by"?: string | null,"group_id": string,"month": string
+                  }
+                  Update: {
+                    "closed_at"?: string,"closed_by"?: string | null,"group_id"?: string,"month"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "monthly_settlements_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monthly_settlements_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"outbox": {
+                  Row: {
+                    "body": string,"cancelled_at": string | null,"created_at": string,"document_ids": (string)[],"group_id": string,"id": string,"sent_at": string | null,"sent_by": string | null,"subject": string,"to_email": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"cancelled_at"?: string | null,"created_at"?: string,"document_ids"?: (string)[],"group_id": string,"id"?: string,"sent_at"?: string | null,"sent_by"?: string | null,"subject": string,"to_email": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"cancelled_at"?: string | null,"created_at"?: string,"document_ids"?: (string)[],"group_id"?: string,"id"?: string,"sent_at"?: string | null,"sent_by"?: string | null,"subject"?: string,"to_email"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outbox_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_sent_by_fkey"
+      columns: ["sent_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -471,6 +599,12 @@ isOneToOne: false
 "access_level":
 { Args: { "p_group": string }; Returns: number
                            },
+"cancel_event":
+{ Args: { "p_event": string,"p_expense_ids"?: (string)[] }; Returns: number
+                           },
+"close_month":
+{ Args: { "p_group": string,"p_month": string }; Returns: undefined
+                           },
 "close_settlement":
 { Args: { "p_event": string,"p_payouts": Json,"p_remainder_cents": number,"p_result": Json }; Returns: undefined
                            },
@@ -488,6 +622,9 @@ isOneToOne: false
                            },
 "event_group":
 { Args: { "p_event": string }; Returns: string
+                           },
+"event_month":
+{ Args: { "p_starts": string }; Returns: string
                            },
 "get_member_private":
 { Args: { "p_group"?: string,"p_user": string }; Returns: {
@@ -534,6 +671,9 @@ isOneToOne: false
 "is_member":
 { Args: { "p_group": string }; Returns: boolean
                            },
+"is_month_closed":
+{ Args: { "p_group": string,"p_month": string }; Returns: boolean
+                           },
 "is_settlement_closed":
 { Args: { "p_event": string }; Returns: boolean
                            },
@@ -561,6 +701,9 @@ isOneToOne: false
 "recompute_event_status":
 { Args: { "p_event": string }; Returns: undefined
                            },
+"reopen_month":
+{ Args: { "p_group": string,"p_month": string }; Returns: undefined
+                           },
 "reopen_settlement":
 { Args: { "p_event": string }; Returns: undefined
                            },
@@ -572,7 +715,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "contract_status": "nepodpisana"|"odoslana"|"podpisana","cooperation_type": "najom"|"80_20"|"70_30"|"fixna","event_status": "navrh"|"potvrdene"|"zazmluvnene"|"odohrane"|"vyuctovane"|"zrusene","expense_category": "ubytovanie"|"stravne"|"doprava"|"technika"|"propagacia"|"kancelaria"|"ine","invitation_status": "caka"|"prijata"|"zrusena"|"expirovana","ledger_type": "zvysok"|"zrusene"|"prenos"|"vydavok","member_role": "herec"|"manazer"|"produkcia"|"hudobnik"|"host","participant_status": "caka"|"potvrdil"|"odmietol","settlement_type": "zmluva"|"faktura","ticket_seller": "my"|"oni"
+            "contract_status": "nepodpisana"|"odoslana"|"podpisana","cooperation_type": "najom"|"80_20"|"70_30"|"fixna","document_status": "vytvoreny"|"zruseny","document_type": "zmluva"|"podklad_faktura","event_status": "navrh"|"potvrdene"|"zazmluvnene"|"odohrane"|"vyuctovane"|"zrusene","expense_category": "ubytovanie"|"stravne"|"doprava"|"technika"|"propagacia"|"kancelaria"|"ine","invitation_status": "caka"|"prijata"|"zrusena"|"expirovana","ledger_type": "zvysok"|"zrusene"|"prenos"|"vydavok","member_role": "herec"|"manazer"|"produkcia"|"hudobnik"|"host","participant_status": "caka"|"potvrdil"|"odmietol","settlement_type": "zmluva"|"faktura","ticket_seller": "my"|"oni"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -692,7 +835,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contract_status": ["nepodpisana", "odoslana", "podpisana"],"cooperation_type": ["najom", "80_20", "70_30", "fixna"],"event_status": ["navrh", "potvrdene", "zazmluvnene", "odohrane", "vyuctovane", "zrusene"],"expense_category": ["ubytovanie", "stravne", "doprava", "technika", "propagacia", "kancelaria", "ine"],"invitation_status": ["caka", "prijata", "zrusena", "expirovana"],"ledger_type": ["zvysok", "zrusene", "prenos", "vydavok"],"member_role": ["herec", "manazer", "produkcia", "hudobnik", "host"],"participant_status": ["caka", "potvrdil", "odmietol"],"settlement_type": ["zmluva", "faktura"],"ticket_seller": ["my", "oni"]
+            "contract_status": ["nepodpisana", "odoslana", "podpisana"],"cooperation_type": ["najom", "80_20", "70_30", "fixna"],"document_status": ["vytvoreny", "zruseny"],"document_type": ["zmluva", "podklad_faktura"],"event_status": ["navrh", "potvrdene", "zazmluvnene", "odohrane", "vyuctovane", "zrusene"],"expense_category": ["ubytovanie", "stravne", "doprava", "technika", "propagacia", "kancelaria", "ine"],"invitation_status": ["caka", "prijata", "zrusena", "expirovana"],"ledger_type": ["zvysok", "zrusene", "prenos", "vydavok"],"member_role": ["herec", "manazer", "produkcia", "hudobnik", "host"],"participant_status": ["caka", "potvrdil", "odmietol"],"settlement_type": ["zmluva", "faktura"],"ticket_seller": ["my", "oni"]
           }
         }
 } as const

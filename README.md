@@ -3,13 +3,17 @@
 Spoločný kalendár, booking termínov, vyúčtovanie a zmluvy pre uzavreté tímy (stand-up, divadlo, podcasty).
 Zadanie: [`docs/SPEC.md`](docs/SPEC.md) · pravidlá pre vývoj: [`CLAUDE.md`](CLAUDE.md)
 
-**Stav: fáza 1 (Základ) + fáza 3 (Podujatie a vyúčtovanie)**
+**Stav: fázy 1, 3 a 4 hotové**
 - Fáza 1: registrácia, pozvánky, skupiny, úlohy, profil, spoločný kalendár, osobné aktivity,
   návrh podujatia a schválenie (aj za člena), RLS podľa SPEC časť 5.
 - Fáza 3: detaily a financie podujatia, vyúčtovanie so živým prepočtom (`src/lib/settlement.ts`,
   príklady SPEC 6.5), uzavretie/znovuotvorenie, cestovné, výdavky s bločkami (súkromné úložisko),
   zápis zvyšku do budgetu, hľadanie termínu pre manažéra, odber kalendára cez iCal odkaz.
-- Fáza 2 (Google Kalendár) je zatiaľ odložená.
+- Fáza 4: zrušenie podujatia s nákladmi do budgetu, mesačné vyúčtovanie (uzavretie/otvorenie),
+  zmluvy z nahranej predlohy .docx (značky `{meno}`, `{#polozky}…{/polozky}` – zoznam v aplikácii),
+  podklady k faktúram (PDF), „Na odoslanie“ s pripravenými e-mailmi pre manažéra, budget po rokoch
+  s prenosom, Moje dokumenty, upozornenia na Prehľade.
+- Fáza 2 (Google Kalendár) je zatiaľ odložená. E-maily sa zatiaľ neodosielajú automaticky.
 
 ## Lokálny vývoj
 
@@ -55,6 +59,10 @@ Migrácie: `supabase/migrations/`. Po zmene schémy: `npm run db:reset && npm ru
 | `travel_claims` | cestovné (km, spotreba, cena paliva) – herci a manažér |
 | `expenses` + úložisko `receipts` | výdavky s bločkami; člen vidí svoje, preplatenie značí manažér |
 | `budget_ledger` | budget skupiny; zvyšok/strata sa zapisuje pri uzavretí vyúčtovania |
+| `monthly_settlements` | uzavreté mesiace (`close_month()` / `reopen_month()`); vyúčtovanie v uzavretom mesiaci je zamknuté |
+| `contract_templates` + úložisko `templates` | verzie predlohy zmluvy (.docx) – len manažér |
+| `documents` + úložisko `documents` | zmluvy a podklady k faktúram s kópiou súm; vidí vlastník a manažér |
+| `outbox` | pripravené e-maily (adresát, predmet, text, prílohy), odoslanie značí manažér |
 | `calendar_feeds` | hash tajného tokenu pre iCal odber (`/api/kalendar/<token>.ics`) |
 
 ## Nasadenie (Supabase + Vercel)

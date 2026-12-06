@@ -138,6 +138,11 @@ export default async function CalendarPage({
           </Link>
         )}
       </div>
+      {isManager && (
+        <Link href={`/skupiny/${groupId}/hladanie?m=${mParam}`} className="btn-outline text-sm">
+          Hľadať termín – kto je kedy voľný
+        </Link>
+      )}
 
       {selected && (
         <section className="flex flex-col gap-2" aria-label="Detail dňa">

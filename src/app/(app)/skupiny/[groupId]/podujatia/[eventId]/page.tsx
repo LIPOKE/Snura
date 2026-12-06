@@ -14,7 +14,9 @@ import { FinanceForm } from "@/components/event/finance-form";
 import { ExpenseForm, ExpenseList } from "@/components/event/expenses";
 import { toExpenseRows } from "@/lib/expense-rows";
 import { getMembers } from "@/lib/group";
-import { CancelEventButton } from "./cancel";
+import { DocumentLinks } from "@/components/documents";
+import { signedDocuments } from "@/lib/document-rows";
+import { EventDocsButton } from "./event-docs";
 
 export default async function EventDetail({ params }: { params: Promise<{ groupId: string; eventId: string }> }) {
   const { groupId, eventId } = await params;
@@ -53,6 +55,14 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
   ]);
   const feeOf = (uid: string | null, key: "default_fee_musician_cents" | "default_fee_guest_cents" | "default_fee_production_cents") =>
     (uid && fees?.find((f) => f.user_id === uid)?.[key]) || 0;
+  const { data: eventDocRows } = await supabase
+    .from("documents")
+    .select("id, user_id, type, role, status, file_name, storage_path, total_cents, created_at")
+    .eq("event_id", e.id)
+    .eq("status", "vytvoreny")
+    .order("created_at");
+  const eventDocs = await signedDocuments(supabase, eventDocRows ?? [], nameOfMember);
+  const hasFeePeople = Boolean(e.musician_user_id || e.guest_user_id);
   const ownExpenseRows = myExpenses ? await toExpenseRows(supabase, myExpenses, nameOfMember, user.id, false) : [];
 
   return (
@@ -174,6 +184,19 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
         </Link>
       )}
 
+      {(eventDocs.length > 0 || (isManager && hasFeePeople && e.status !== "zrusene")) && (
+        <section className="flex flex-col gap-2" aria-label="Dokumenty k podujatiu">
+          <h3 className="h2 px-1">Dokumenty k podujatiu</h3>
+          {isManager && eventDocs.length === 0 && (
+            <p className="px-1 text-sm text-muted">
+              Hudobník a hosť dostanú zmluvu alebo podklad k faktúre, keď potvrdia účasť a je vyplnený ich honorár.
+            </p>
+          )}
+          {eventDocs.length > 0 && <DocumentLinks rows={eventDocs} showName={isManager} />}
+          {isManager && e.status !== "zrusene" && <EventDocsButton groupId={groupId} eventId={e.id} />}
+        </section>
+      )}
+
       {level < 2 && e.status !== "zrusene" && (
         <section className="card flex flex-col gap-3" aria-label="Moje výdavky">
           <h3 className="h2">Moje výdavky k podujatiu</h3>
@@ -187,7 +210,11 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
           <Link href={`/skupiny/${groupId}/podujatia/${e.id}/upravit`} className="btn-outline">
             Upraviť
           </Link>
-          {e.status !== "vyuctovane" && <CancelEventButton groupId={groupId} eventId={e.id} />}
+          {e.status !== "vyuctovane" && (
+            <Link href={`/skupiny/${groupId}/podujatia/${e.id}/zrusit`} className="btn-outline text-chyba">
+              Zrušiť podujatie
+            </Link>
+          )}
         </div>
       )}
     </div>

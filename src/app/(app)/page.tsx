@@ -4,6 +4,7 @@ import { RespondButtons } from "@/components/respond-buttons";
 import { StatusChip } from "@/components/status-chip";
 import { formatDate, formatRange, formatTime } from "@/lib/format";
 import { rolesLabel } from "@/lib/roles";
+import { isMonthEndSoon } from "@/lib/monthly";
 import { requireUser } from "@/lib/supabase/server";
 import { CreateGroupForm, PendingInvitation } from "./home-forms";
 
@@ -33,6 +34,32 @@ export default async function Home() {
     supabase.from("activities").select("id, title, starts_at, ends_at").gte("ends_at", now).lte("starts_at", in14).order("starts_at"),
     supabase.rpc("my_pending_invitations"),
   ]);
+
+  // upozornenia pre manažéra: pošta na odoslanie, pred koncom mesiaca nevyúčtované podujatia (SPEC 7)
+  const managed = (groups.data ?? []).filter((g) => g.roles.includes("manazer"));
+  const [outbox, unsettled, newDocs] = await Promise.all([
+    managed.length
+      ? supabase.from("outbox").select("group_id").in("group_id", managed.map((g) => g.group_id)).is("sent_at", null).is("cancelled_at", null)
+      : Promise.resolve({ data: [] as { group_id: string }[] }),
+    managed.length && isMonthEndSoon()
+      ? supabase
+          .from("events")
+          .select("group_id")
+          .in("group_id", managed.map((g) => g.group_id))
+          .in("status", ["potvrdene", "zazmluvnene", "odohrane"])
+          .lt("starts_at", now)
+          .gte("starts_at", new Date(Date.now() - 31 * 86_400_000).toISOString())
+      : Promise.resolve({ data: [] as { group_id: string }[] }),
+    supabase.from("documents").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "vytvoreny").gte("created_at", new Date(Date.now() - 14 * 86_400_000).toISOString()),
+  ]);
+  const notices = managed
+    .map((g) => ({
+      groupId: g.group_id,
+      name: g.groups?.name ?? "",
+      unsent: (outbox.data ?? []).filter((o) => o.group_id === g.group_id).length,
+      open: (unsettled.data ?? []).filter((o) => o.group_id === g.group_id).length,
+    }))
+    .filter((n) => n.unsent || n.open);
 
   const firstName = (profile.data?.full_name || "").split(" ")[0];
   const answer = (toAnswer.data ?? []).sort((a, b) => a.events.starts_at.localeCompare(b.events.starts_at));
@@ -66,6 +93,29 @@ export default async function Home() {
           {answer.length > 0 ? `, máš ${answer.length} ${answer.length === 1 ? "termín" : answer.length < 5 ? "termíny" : "termínov"} na schválenie` : ""}
         </h1>
       </div>
+
+      {notices.map((n) => (
+        <section key={n.groupId} className="card flex flex-col gap-2 border-ziarovka bg-ziarovka-tint" aria-label={`Upozornenie ${n.name}`}>
+          <span className="text-xs font-semibold tracking-wider text-[#B87414] uppercase">{n.name}</span>
+          {n.open > 0 && (
+            <Link href={`/skupiny/${n.groupId}/peniaze`} className="font-semibold">
+              Blíži sa koniec mesiaca: {n.open} {n.open === 1 ? "podujatie čaká" : "podujatia čakajú"} na vyúčtovanie →
+            </Link>
+          )}
+          {n.unsent > 0 && (
+            <Link href={`/skupiny/${n.groupId}/peniaze/posta`} className="font-semibold">
+              Na odoslanie: {n.unsent} {n.unsent === 1 ? "e-mail" : n.unsent < 5 ? "e-maily" : "e-mailov"} s dokumentmi →
+            </Link>
+          )}
+        </section>
+      ))}
+
+      {(newDocs.count ?? 0) > 0 && (
+        <Link href="/dokumenty" className="card flex items-center justify-between">
+          <span className="font-semibold">Nové dokumenty: {newDocs.count}</span>
+          <span className="text-sm text-muted">zmluvy a podklady →</span>
+        </Link>
+      )}
 
       {(invitations.data ?? []).map((inv) => (
         <PendingInvitation key={inv.id} id={inv.id} groupName={inv.group_name} roles={rolesLabel(inv.roles)} />

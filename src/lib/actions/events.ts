@@ -115,11 +115,3 @@ export async function updateEvent(groupId: string, eventId: string, _: FormState
   redirect(`/skupiny/${groupId}/podujatia/${eventId}`);
 }
 
-export async function cancelEvent(groupId: string, eventId: string): Promise<FormState> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("events").update({ status: "zrusene" }).eq("id", eventId).select("id");
-  if (error) return { error: dbError(error) };
-  if (!data?.length) return { error: "Rušiť podujatia môže len manažér." };
-  revalidatePath("/", "layout");
-  redirect(`/skupiny/${groupId}/podujatia/${eventId}`);
-}

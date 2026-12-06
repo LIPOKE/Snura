@@ -19,6 +19,10 @@ export default async function ProfilePage() {
         <p className="mt-1 text-sm text-muted">{user.email}</p>
       </div>
       <ProfileForm userId={user.id} profile={profile ?? { full_name: "", phone: null }} priv={priv} />
+      <Link href="/dokumenty" className="card flex items-center justify-between">
+        <span className="font-semibold">Moje dokumenty</span>
+        <span className="text-sm text-muted">zmluvy a podklady k faktúram →</span>
+      </Link>
       <CalendarFeed active={!!feed} />
       <div className="flex flex-col gap-2.5 border-t border-line pt-5">
         <Link href="/nove-heslo" className="btn-outline">Zmeniť heslo</Link>

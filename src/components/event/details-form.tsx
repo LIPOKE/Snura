@@ -24,7 +24,7 @@ function PersonPicker({ name, label, members, userId, freeName }: { name: string
         <select id={`d-${name}`} name={name} value={sel} onChange={(e) => setSel(e.target.value)} className="input">
           <option value="">— nie je —</option>
           {members.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
-          <option value="__name">Niekto mimo skupiny…</option>
+          {freeName && <option value="__name">{freeName} (mimo skupiny)</option>}
         </select>
       </div>
       {sel === "__name" && (

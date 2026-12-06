@@ -1,5 +1,7 @@
 "use server";
 
+import { generateEventDocuments } from "@/lib/documents";
+
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/errors";
@@ -80,7 +82,15 @@ export async function saveFinance(groupId: string, eventId: string, _: FormState
   });
   if (error) return { error: dbError(error) };
   revalidateEvent(groupId, eventId);
-  return { ok: "Financie uložené." };
+  // hudobník/hosť s potvrdenou účasťou a honorárom → dokument (SPEC 7); chyba tu neblokuje uloženie
+  let docs = "";
+  try {
+    const r = await generateEventDocuments(supabase, groupId, eventId);
+    if (r.created) docs = ` Vytvorené dokumenty: ${r.created} (nájdeš ich v Na odoslanie).`;
+  } catch (e) {
+    console.error("generateEventDocuments", (e as Error).message);
+  }
+  return { ok: `Financie uložené.${docs}` };
 }
 
 /** Príjmy, predané vstupenky, ticketing – len manažér. */

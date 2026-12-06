@@ -34,3 +34,9 @@ export function initials(name: string) {
       .join("") || "?"
   );
 }
+
+/** "2026-10" → "október 2026" (do textu zmlúv a e-mailov). */
+export function monthLabel(key: string) {
+  const [y, m] = key.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
