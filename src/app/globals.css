@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noc: #15131c;
+  --color-noc-2: #2a2733;
+  --color-papier: #f6f3ec;
+  --color-papier-2: #ece7dd;
+  --color-ziarovka: #e8a33d;
+  --color-ziarovka-tint: #fbebd0;
+  --color-ziarovka-ink: #6b3f06;
+  --color-kobalt: #2f4fc9;
+  --color-kobalt-tint: #eef1fc;
+  --color-ink-2: #3a3644;
+  --color-muted: #5e5a66;
+  --color-line: #e4ded2;
+  --color-line-2: #cfc8ba;
+  --color-chyba: #8a1c1c;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-papier);
+  color: var(--color-noc);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+    @apply btn bg-noc text-papier hover:bg-noc-2;
+}
+
+@utility btn-accent {
+    @apply btn bg-ziarovka text-noc hover:brightness-95;
+}
+
+@utility btn-outline {
+    @apply btn border-[1.5px] border-line-2 bg-white text-noc hover:border-noc;
+}
+
+@utility btn-ghost {
+    @apply btn min-h-11 px-2 font-medium text-noc underline;
+}
+
+@utility field {
+    @apply flex flex-col gap-1.5;
+}
+
+@utility label {
+    @apply text-sm font-medium text-ink-2;
+}
+
+@utility input {
+    @apply min-h-12 w-full rounded-xl border-[1.5px] border-line-2 bg-white px-3.5 text-[16px] text-noc outline-none focus:border-kobalt;
+}
+
+@utility card {
+    @apply rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(21,19,28,0.06)];
+}
+
+@utility h1 {
+    @apply font-display text-[28px] leading-tight font-bold tracking-tight;
+}
+
+@utility h2 {
+    @apply font-display text-lg font-bold;
+}
+
+@utility chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+}
