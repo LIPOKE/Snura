@@ -113,6 +113,7 @@ describe("budget", () => {
       { id: "3", entry_date: "2026-10-05", type: "zvysok" as const, amount_cents: 1_871, description: null, event_id: null },
       { id: "4", entry_date: "2026-10-20", type: "zrusene" as const, amount_cents: -8_000, description: null, event_id: null },
       { id: "5", entry_date: "2026-03-01", type: "vydavok" as const, amount_cents: -2_000, description: "web", event_id: null },
+      { id: "7", entry_date: "2026-10-12", type: "zvysok" as const, amount_cents: 0, description: null, event_id: null },
       { id: "6", entry_date: "2027-01-01", type: "zvysok" as const, amount_cents: 99_999, description: null, event_id: null },
     ];
     const b = budgetYear(rows, 2026);

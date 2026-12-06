@@ -13,7 +13,8 @@ export function budgetYear(rows: LedgerRow[], year: number) {
   const start = `${year}-01-01`;
   const end = `${year + 1}-01-01`;
   const carryOver = rows.filter((r) => r.entry_date < start).reduce((s, r) => s + r.amount_cents, 0);
-  const inYear = rows.filter((r) => r.entry_date >= start && r.entry_date < end).sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+  // nulové pohyby (napr. zvyšok 0 € po rozdelení) sa nezobrazujú
+  const inYear = rows.filter((r) => r.entry_date >= start && r.entry_date < end && r.amount_cents !== 0).sort((a, b) => b.entry_date.localeCompare(a.entry_date));
   const byType = { zvysok: 0, zrusene: 0, prenos: 0, vydavok: 0 } as Record<LedgerType, number>;
   for (const r of inYear) byType[r.type] += r.amount_cents;
   const months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, netCents: 0, balanceCents: 0 }));
