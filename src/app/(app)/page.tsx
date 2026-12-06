@@ -2,6 +2,10 @@ import Link from "next/link";
 import { DateBadge } from "@/components/date-badge";
 import { RespondButtons } from "@/components/respond-buttons";
 import { StatusChip } from "@/components/status-chip";
+import { ConflictNote } from "@/components/conflict-note";
+import { myConflicts } from "@/lib/conflict-data";
+import { conflictText, eventEnd } from "@/lib/conflicts";
+import { dayKey } from "@/lib/time";
 import { formatDate, formatRange, formatTime } from "@/lib/format";
 import { rolesLabel } from "@/lib/roles";
 import { isMonthEndSoon } from "@/lib/monthly";
@@ -63,6 +67,8 @@ export default async function Home() {
 
   const firstName = (profile.data?.full_name || "").split(" ")[0];
   const answer = (toAnswer.data ?? []).sort((a, b) => a.events.starts_at.localeCompare(b.events.starts_at));
+  // kolízia termínu na potvrdenie s mojimi aktivitami a podujatiami
+  const clashes = await Promise.all(answer.map(({ events: e }) => myConflicts(supabase, user.id, e.starts_at, eventEnd(e.starts_at, e.ends_at), e.id)));
   const agenda = [
     ...(upcoming.data ?? []).map((p) => ({
       kind: "event" as const,
@@ -121,7 +127,7 @@ export default async function Home() {
         <PendingInvitation key={inv.id} id={inv.id} groupName={inv.group_name} roles={rolesLabel(inv.roles)} />
       ))}
 
-      {answer.map(({ events: e }) => (
+      {answer.map(({ events: e }, i) => (
         <section key={e.id} className="card flex flex-col gap-3.5 rounded-[20px] p-[18px]" aria-label={`Termín ${e.title}`}>
           <div className="flex items-center justify-between gap-2">
             <StatusChip status={e.status} />
@@ -137,6 +143,7 @@ export default async function Home() {
               </span>
             </span>
           </Link>
+          <ConflictNote title="V tomto čase máš:" label="Tvoje kolízie" lines={clashes[i].map((b) => conflictText(b, dayKey(e.starts_at)))} />
           <RespondButtons eventId={e.id} userId={user.id} current="caka" />
         </section>
       ))}

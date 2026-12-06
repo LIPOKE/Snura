@@ -3,7 +3,7 @@
 Spoločný kalendár, booking termínov, vyúčtovanie a zmluvy pre uzavreté tímy (stand-up, divadlo, podcasty).
 Zadanie: [`docs/SPEC.md`](docs/SPEC.md) · pravidlá pre vývoj: [`CLAUDE.md`](CLAUDE.md)
 
-**Stav: fázy 1, 3 a 4 hotové**
+**Stav: fázy 1, 3, 4 a 5 hotové**
 - Fáza 1: registrácia, pozvánky, skupiny, úlohy, profil, spoločný kalendár, osobné aktivity,
   návrh podujatia a schválenie (aj za člena), RLS podľa SPEC časť 5.
 - Fáza 3: detaily a financie podujatia, vyúčtovanie so živým prepočtom (`src/lib/settlement.ts`,
@@ -13,6 +13,11 @@ Zadanie: [`docs/SPEC.md`](docs/SPEC.md) · pravidlá pre vývoj: [`CLAUDE.md`](C
   zmluvy z nahranej predlohy .docx (značky `{meno}`, `{#polozky}…{/polozky}` – zoznam v aplikácii),
   podklady k faktúram (PDF), „Na odoslanie“ s pripravenými e-mailmi pre manažéra, budget po rokoch
   s prenosom, Moje dokumenty, upozornenia na Prehľade.
+- Fáza 5: pripomienky v aplikácii (zvonček, `/upozornenia`) a push na mobil (PWA, Web Push).
+  Pravidlá sú v DB (`generate_reminders()`): nepotvrdený termín 1 a 2 dni po návrhu, účastníkom
+  deň pred podujatím od 10:00, chýbajúce cestovné 2 dni po podujatí, manažérovi nevyúčtované
+  podujatie 2 dni po ňom. Kolízie: pri návrhu a úprave termínu, na detaile podujatia a pri
+  potvrdzovaní (cudzie aktivity len ako čas, bez názvu). AI asistent zatiaľ nie je.
 - Fáza 2 (Google Kalendár) je zatiaľ odložená. E-maily sa zatiaľ neodosielajú automaticky.
 
 ## Lokálny vývoj
@@ -63,6 +68,8 @@ Migrácie: `supabase/migrations/`. Po zmene schémy: `npm run db:reset && npm ru
 | `contract_templates` + úložisko `templates` | verzie predlohy zmluvy (.docx) – len manažér |
 | `documents` + úložisko `documents` | zmluvy a podklady k faktúram s kópiou súm; vidí vlastník a manažér |
 | `outbox` | pripravené e-maily (adresát, predmet, text, prílohy), odoslanie značí manažér |
+| `notifications` | pripomienky pre člena (vidí a označuje len svoje), vytvára ich `generate_reminders()` |
+| `push_subscriptions` | odbery Web Push zariadení člena |
 | `calendar_feeds` | hash tajného tokenu pre iCal odber (`/api/kalendar/<token>.ics`) |
 
 ## Nasadenie (Supabase + Vercel)
@@ -72,4 +79,9 @@ Migrácie: `supabase/migrations/`. Po zmene schémy: `npm run db:reset && npm ru
 3. Auth → Email Templates: obsah z `supabase/templates/invite.html` a `recovery.html`.
 4. Auth → SMTP: vlastný SMTP (napr. Resend) – vstavaný pošle len pár e-mailov za hodinu.
 5. Vercel: premenné z `.env.example` (`SUPABASE_SERVICE_ROLE_KEY` len ako server-side secret).
-6. Správca: `insert into app_admins (user_id) values ('<uuid>');`
+6. Pripomienky: na Verceli nastav `CRON_SECRET` (náhodný reťazec) a VAPID kľúče z
+   `npx web-push generate-vapid-keys` → `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` (https adresa aplikácie alebo `mailto:`). Cron v `vercel.json` beží raz denne
+   (`/api/cron/pripomienky`, 9:00 UTC – limit plánu Hobby); na pláne Pro môže bežať každú hodinu,
+   pravidlá sú idempotentné. Push na iPhone funguje len po „Pridať na plochu“.
+7. Správca: `insert into app_admins (user_id) values ('<uuid>');`

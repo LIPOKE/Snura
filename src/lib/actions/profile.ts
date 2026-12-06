@@ -68,3 +68,32 @@ export async function deleteCalendarFeed(): Promise<FormState> {
   revalidatePath("/profil");
   return { ok: "Odber kalendára je zrušený." };
 }
+
+/** Uloží push odber tohto zariadenia (kľúče z PushSubscription.toJSON()). */
+export async function savePushSubscription(sub: { endpoint?: string; keys?: { p256dh?: string; auth?: string } }, userAgent: string): Promise<FormState> {
+  if (!sub.endpoint?.startsWith("https://") || !sub.keys?.p256dh || !sub.keys?.auth) return { error: "Neplatný odber notifikácií." };
+  const supabase = await createClient();
+  await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  const { error } = await supabase.from("push_subscriptions").insert({
+    endpoint: sub.endpoint,
+    p256dh: sub.keys.p256dh,
+    auth: sub.keys.auth,
+    user_agent: userAgent.slice(0, 200),
+  });
+  if (error) return { error: dbError(error) };
+  return { ok: "Notifikácie na tomto zariadení sú zapnuté." };
+}
+
+export async function deletePushSubscription(endpoint: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  if (error) return { error: dbError(error) };
+  return { ok: "Notifikácie na tomto zariadení sú vypnuté." };
+}
+
+/** Označí všetky moje upozornenia ako prečítané. */
+export async function markNotificationsRead(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+  revalidatePath("/", "layout");
+}

@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/errors";
-import { localInputToIso } from "@/lib/time";
+import { dayKey, localInputToIso } from "@/lib/time";
+import { groupConflicts } from "@/lib/conflict-data";
+import { conflictText } from "@/lib/conflicts";
+import { getMembers } from "@/lib/group";
 import type { FormState } from "@/components/ui";
 import type { ParticipantStatus } from "@/lib/roles";
 
@@ -115,3 +118,29 @@ export async function updateEvent(groupId: string, eventId: string, _: FormState
   redirect(`/skupiny/${groupId}/podujatia/${eventId}`);
 }
 
+
+export type ConflictLine = { userId: string; name: string; text: string };
+
+/**
+ * Kolízie pri návrhu/úprave termínu (len manažér – group_busy to overí). Cudzie aktivity a podujatia
+ * iných skupín len ako čas, podujatia tejto skupiny s názvom.
+ */
+export async function checkConflicts(
+  groupId: string,
+  input: { date: string; start: string; end: string; participants: string[]; eventId?: string },
+): Promise<ConflictLine[]> {
+  const parsed = eventSchema.pick({ date: true, start: true, end: true }).safeParse(input);
+  if (!parsed.success) return [];
+  const { starts, ends } = eventTimes({ ...parsed.data, title: "x", type: "", city: "", note: "" });
+  const supabase = await createClient();
+  let ids = input.participants;
+  if (input.eventId && ids.length === 0) {
+    const { data } = await supabase.from("event_participants").select("user_id").eq("event_id", input.eventId);
+    ids = (data ?? []).map((p) => p.user_id);
+  }
+  if (ids.length === 0) return [];
+  const [conflicts, members] = await Promise.all([groupConflicts(supabase, groupId, starts, ends, input.eventId), getMembers(groupId)]);
+  const nameOf = new Map(members.map((m) => [m.user_id, m.profiles?.full_name || m.profiles?.email || "Člen"]));
+  const ref = dayKey(starts);
+  return ids.flatMap((id) => (conflicts.get(id) ?? []).map((b) => ({ userId: id, name: nameOf.get(id) ?? "Člen", text: conflictText(b, ref) })));
+}

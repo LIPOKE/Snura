@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { proposeEvent } from "@/lib/actions/events";
+import { checkConflicts, proposeEvent } from "@/lib/actions/events";
 import { getGroupContext, getMembers } from "@/lib/group";
 import { rolesLabel } from "@/lib/roles";
 import { dayKey } from "@/lib/time";
@@ -32,6 +32,7 @@ export default async function NewEventPage({ params, searchParams }: { params: P
           checked: m.roles.includes("manazer") || m.roles.includes("herec"),
         }))}
         submitLabel="Poslať na schválenie"
+        check={checkConflicts.bind(null, groupId)}
       />
     </div>
   );

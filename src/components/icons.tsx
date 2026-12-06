@@ -19,3 +19,4 @@ export const IconChevronLeft = (p: P) => (<svg {...base} {...p}><path d="M15 6l-
 export const IconChevronRight = (p: P) => (<svg {...base} {...p}><path d="M9 6l6 6-6 6" /></svg>);
 export const IconCheck = (p: P) => (<svg {...base} {...p}><path d="M5 12l4 4 10-10" /></svg>);
 export const IconPlus = (p: P) => (<svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>);
+export const IconBell = (p: P) => (<svg {...base} {...p}><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 004 0" /></svg>);

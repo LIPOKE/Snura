@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { updateEvent } from "@/lib/actions/events";
+import { checkConflicts, updateEvent } from "@/lib/actions/events";
 import { getGroupContext, getMembers } from "@/lib/group";
 import { saveEventDetails } from "@/lib/actions/settlement";
 import { EventDetailsForm } from "@/components/event/details-form";
@@ -32,6 +32,8 @@ export default async function EditEventPage({ params }: { params: Promise<{ grou
           note: e.note ?? "",
         }}
         submitLabel="Uložiť zmeny"
+        check={checkConflicts.bind(null, groupId)}
+        eventId={eventId}
       />
       <EventDetailsForm
         action={saveEventDetails.bind(null, groupId, eventId)}

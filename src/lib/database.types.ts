@@ -215,14 +215,14 @@ isOneToOne: true
                   ]
                 },"event_participants": {
                   Row: {
-                    "confirmed_by": string | null,"event_id": string,"responded_at": string | null,"status": Database["public"]['Enums']["participant_status"],"user_id": string
+                    "asked_at": string,"confirmed_by": string | null,"event_id": string,"responded_at": string | null,"status": Database["public"]['Enums']["participant_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "confirmed_by"?: string | null,"event_id": string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id": string
+                    "asked_at"?: string,"confirmed_by"?: string | null,"event_id": string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id": string
                   }
                   Update: {
-                    "confirmed_by"?: string | null,"event_id"?: string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id"?: string
+                    "asked_at"?: string,"confirmed_by"?: string | null,"event_id"?: string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -489,6 +489,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "body": string,"created_at": string,"dedupe_key": string,"group_id": string | null,"id": string,"kind": string,"read_at": string | null,"title": string,"url": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"created_at"?: string,"dedupe_key": string,"group_id"?: string | null,"id"?: string,"kind": string,"read_at"?: string | null,"title": string,"url"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"dedupe_key"?: string,"group_id"?: string | null,"id"?: string,"kind"?: string,"read_at"?: string | null,"title"?: string,"url"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"outbox": {
                   Row: {
                     "body": string,"cancelled_at": string | null,"created_at": string,"document_ids": (string)[],"group_id": string,"id": string,"sent_at": string | null,"sent_by": string | null,"subject": string,"to_email": string,"user_id": string
@@ -551,6 +577,26 @@ isOneToOne: false
       foreignKeyName: "profiles_private_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -626,6 +672,25 @@ isOneToOne: false
 "event_month":
 { Args: { "p_starts": string }; Returns: string
                            },
+"generate_reminders":
+{ Args: { "p_now"?: string }; Returns: {
+              "body": string,
+"created_at": string,
+"dedupe_key": string,
+"group_id": string | null,
+"id": string,
+"kind": string,
+"read_at": string | null,
+"title": string,
+"url": string | null,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "notifications"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "get_member_private":
 { Args: { "p_group"?: string,"p_user": string }; Returns: {
               "address": string | null,

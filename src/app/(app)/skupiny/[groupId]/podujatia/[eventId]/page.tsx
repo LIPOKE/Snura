@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DateBadge } from "@/components/date-badge";
 import { RespondButtons } from "@/components/respond-buttons";
+import { ConflictNote } from "@/components/conflict-note";
+import { groupConflicts, myConflicts } from "@/lib/conflict-data";
+import { conflictText, eventEnd, type Busy } from "@/lib/conflicts";
+import { dayKey } from "@/lib/time";
 import { StatusChip } from "@/components/status-chip";
 import { formatDate, formatRange, formatShortDate, formatTime } from "@/lib/format";
 import { getGroupContext } from "@/lib/group";
@@ -65,6 +69,17 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
   const hasFeePeople = Boolean(e.musician_user_id || e.guest_user_id);
   const ownExpenseRows = myExpenses ? await toExpenseRows(supabase, myExpenses, nameOfMember, user.id, false) : [];
 
+  // Kolízie termínu: manažér vidí účastníkov (cudzie len čas), člen svoje vlastné aktivity a podujatia.
+  const checkTime = e.status === "navrh" || e.status === "potvrdene" || e.status === "zazmluvnene";
+  const evEnd = eventEnd(e.starts_at, e.ends_at);
+  const refDay = dayKey(e.starts_at);
+  const [groupClash, myClash] = checkTime
+    ? await Promise.all([
+        isManager ? groupConflicts(supabase, groupId, e.starts_at, evEnd, e.id) : Promise.resolve(new Map<string, Busy[]>()),
+        me && me.status !== "odmietol" ? myConflicts(supabase, user.id, e.starts_at, evEnd, e.id) : Promise.resolve([] as Busy[]),
+      ])
+    : [new Map<string, Busy[]>(), [] as Busy[]];
+
   return (
     <div className="flex flex-col gap-4">
       <section className="card flex flex-col gap-3.5 rounded-[20px]">
@@ -91,6 +106,7 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
             <RespondButtons eventId={e.id} userId={user.id} current={me.status} />
           </div>
         )}
+        <ConflictNote title="V tomto čase máš:" label="Tvoje kolízie" lines={myClash.map((b) => conflictText(b, refDay))} />
       </section>
 
       <section className="flex flex-col gap-2" aria-label="Účastníci">
@@ -116,6 +132,11 @@ export default async function EventDetail({ params }: { params: Promise<{ groupI
               {p.responded_at && (
                 <p className="text-xs text-muted">
                   {byOther ? `Za člena zadal/-a ${nameOf(p.confirmed_by)}` : "Odpovedal/-a sám/sama"} · {formatShortDate(p.responded_at)} {formatTime(p.responded_at)}
+                </p>
+              )}
+              {p.status !== "odmietol" && (groupClash.get(p.user_id)?.length ?? 0) > 0 && (
+                <p className="text-sm text-ziarovka-ink" data-testid={`clash-${p.user_id}`}>
+                  ⚠ {groupClash.get(p.user_id)!.map((b) => conflictText(b, refDay)).join(", ")}
                 </p>
               )}
               {isManager && open && p.user_id !== user.id && (

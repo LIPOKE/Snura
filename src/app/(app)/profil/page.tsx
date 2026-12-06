@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProfileForm } from "@/components/profile-form";
 import { CalendarFeed } from "@/components/calendar-feed";
+import { PushToggle } from "@/components/push-toggle";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Profil" };
@@ -23,6 +24,7 @@ export default async function ProfilePage() {
         <span className="font-semibold">Moje dokumenty</span>
         <span className="text-sm text-muted">zmluvy a podklady k faktúram →</span>
       </Link>
+      <PushToggle />
       <CalendarFeed active={!!feed} />
       <div className="flex flex-col gap-2.5 border-t border-line pt-5">
         <Link href="/nove-heslo" className="btn-outline">Zmeniť heslo</Link>
